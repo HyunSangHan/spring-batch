@@ -1,5 +1,5 @@
 /*
- * Copyright 2018-2021 the original author or authors.
+ * Copyright 2018-2025 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,8 +16,8 @@
 
 package org.springframework.batch.item.json;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 import org.springframework.batch.item.ItemStreamException;
 
@@ -28,6 +28,7 @@ import org.springframework.batch.item.ItemStreamException;
  *
  * @param <T> type of objects to marshal
  * @author Mahmoud Ben Hassine
+ * @author Hyunsang Han
  * @since 4.1
  */
 public class JacksonJsonObjectMarshaller<T> implements JsonObjectMarshaller<T> {
@@ -56,7 +57,7 @@ public class JacksonJsonObjectMarshaller<T> implements JsonObjectMarshaller<T> {
 		try {
 			return objectMapper.writeValueAsString(item);
 		}
-		catch (JsonProcessingException e) {
+		catch (JacksonException e) {
 			throw new ItemStreamException("Unable to marshal object " + item + " to Json", e);
 		}
 	}

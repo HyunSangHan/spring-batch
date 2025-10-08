@@ -1,5 +1,5 @@
 /*
- * Copyright 2009-2023 the original author or authors.
+ * Copyright 2009-2025 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,8 +17,8 @@ package org.springframework.batch.item.file.mapping;
 
 import java.util.Map;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.MappingJsonFactory;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 import org.springframework.batch.item.file.LineMapper;
 
@@ -38,11 +38,12 @@ import org.springframework.batch.item.file.LineMapper;
  * </pre>
  *
  * @author Dave Syer
+ * @author Hyunsang Han
  *
  */
 public class JsonLineMapper implements LineMapper<Map<String, Object>> {
 
-	private final MappingJsonFactory factory = new MappingJsonFactory();
+	private final ObjectMapper objectMapper = new ObjectMapper();
 
 	/**
 	 * Interpret the line as a Json object and create a Map from it.
@@ -51,12 +52,9 @@ public class JsonLineMapper implements LineMapper<Map<String, Object>> {
 	 */
 	@Override
 	public Map<String, Object> mapLine(String line, int lineNumber) throws Exception {
-		Map<String, Object> result;
-		JsonParser parser = factory.createParser(line);
-		@SuppressWarnings("unchecked")
-		Map<String, Object> token = parser.readValueAs(Map.class);
-		result = token;
-		return result;
+		TypeReference<Map<String, Object>> typeRef = new TypeReference<Map<String, Object>>() {
+		};
+		return objectMapper.readValue(line, typeRef);
 	}
 
 }

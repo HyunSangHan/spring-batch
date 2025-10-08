@@ -15,8 +15,8 @@
  */
 package org.springframework.batch.core.converter;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import org.jspecify.annotations.Nullable;
 
 import org.springframework.batch.core.job.parameters.JobParameter;
@@ -63,6 +63,7 @@ import org.springframework.batch.core.job.parameters.JobParameters;
  * </ul>
  *
  * @author Mahmoud Ben Hassine
+ * @author Hyunsang Han
  * @since 5.0
  *
  */
@@ -100,7 +101,7 @@ public class JsonJobParametersConverter extends DefaultJobParametersConverter {
 			return this.objectMapper.writeValueAsString(new JobParameterDefinition(parameterStringValue,
 					parameterType.getName(), Boolean.toString(parameterIdentifying)));
 		}
-		catch (JsonProcessingException e) {
+		catch (JacksonException e) {
 			throw new JobParametersConversionException("Unable to encode job parameter " + jobParameter, e);
 		}
 	}
@@ -122,7 +123,7 @@ public class JsonJobParametersConverter extends DefaultJobParametersConverter {
 			Object parameterTypedValue = this.conversionService.convert(jobParameterDefinition.value(), parameterType);
 			return new JobParameter(parameterTypedValue, parameterType, parameterIdentifying);
 		}
-		catch (JsonProcessingException | ClassNotFoundException e) {
+		catch (JacksonException | ClassNotFoundException e) {
 			throw new JobParametersConversionException("Unable to decode job parameter " + encodedJobParameter, e);
 		}
 	}

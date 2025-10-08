@@ -25,7 +25,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.batch.core.job.JobExecution;
 import org.springframework.batch.core.job.JobInstance;
 import org.springframework.batch.core.job.parameters.JobParameters;
-import org.springframework.batch.core.repository.dao.Jackson2ExecutionContextStringSerializer;
+import org.springframework.batch.core.repository.dao.JacksonExecutionContextStringSerializer;
 import org.springframework.batch.core.step.StepExecution;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.embedded.EmbeddedDatabase;
@@ -79,7 +79,7 @@ class JdbcExecutionContextDaoTests {
 
 		jdbcExecutionContextDao = new JdbcExecutionContextDao();
 		jdbcExecutionContextDao.setJdbcTemplate(jdbcTemplate);
-		Jackson2ExecutionContextStringSerializer serializer = new Jackson2ExecutionContextStringSerializer();
+		JacksonExecutionContextStringSerializer serializer = new JacksonExecutionContextStringSerializer();
 		jdbcExecutionContextDao.setSerializer(serializer);
 		jdbcExecutionContextDao.afterPropertiesSet();
 	}

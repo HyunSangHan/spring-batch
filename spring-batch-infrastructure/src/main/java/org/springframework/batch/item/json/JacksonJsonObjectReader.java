@@ -1,5 +1,5 @@
 /*
- * Copyright 2018-2024 the original author or authors.
+ * Copyright 2018-2025 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,9 +19,12 @@ package org.springframework.batch.item.json;
 import java.io.IOException;
 import java.io.InputStream;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonToken;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonParser;
+import tools.jackson.core.JsonToken;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.jspecify.annotations.Nullable;
 
 import org.springframework.batch.item.ParseException;
@@ -35,6 +38,7 @@ import org.springframework.util.Assert;
  * @param <T> type of the target object
  * @author Mahmoud Ben Hassine
  * @author Jimmy Praet
+ * @author Hyunsang Han
  * @since 4.1
  */
 public class JacksonJsonObjectReader<T> implements JsonObjectReader<T> {
@@ -52,7 +56,11 @@ public class JacksonJsonObjectReader<T> implements JsonObjectReader<T> {
 	 * @param itemType the target item type
 	 */
 	public JacksonJsonObjectReader(Class<? extends T> itemType) {
-		this(new ObjectMapper(), itemType);
+		this(createDefaultMapper(), itemType);
+	}
+
+	private static ObjectMapper createDefaultMapper() {
+		return JsonMapper.builder().configure(DeserializationFeature.FAIL_ON_TRAILING_TOKENS, false).build();
 	}
 
 	public JacksonJsonObjectReader(ObjectMapper mapper, Class<? extends T> itemType) {
@@ -74,7 +82,7 @@ public class JacksonJsonObjectReader<T> implements JsonObjectReader<T> {
 	public void open(Resource resource) throws Exception {
 		Assert.notNull(resource, "The resource must not be null");
 		this.inputStream = resource.getInputStream();
-		this.jsonParser = this.mapper.getFactory().createParser(this.inputStream);
+		this.jsonParser = this.mapper.tokenStreamFactory().createParser(this.inputStream);
 		Assert.state(this.jsonParser.nextToken() == JsonToken.START_ARRAY,
 				"The Json input stream must start with an array of Json objects");
 	}
@@ -87,8 +95,8 @@ public class JacksonJsonObjectReader<T> implements JsonObjectReader<T> {
 				return this.mapper.readValue(this.jsonParser, this.itemType);
 			}
 		}
-		catch (IOException e) {
-			throw new ParseException("Unable to read next JSON object", e);
+		catch (JacksonException e) {
+			throw new ParseException("Unable to parse Json", e);
 		}
 		return null;
 	}
